@@ -165,7 +165,6 @@ async function loadNews() {
     }
 
     html += "</ul>";
-
     newsContent.innerHTML = html;
   } catch (error) {
     newsContent.innerHTML = `
@@ -245,3 +244,111 @@ window.addEventListener("DOMContentLoaded", function () {
   loadWeather();
   loadNews();
 });
+
+
+const TODO_API = "http://localhost:8080";
+
+async function loadTodos() {
+  const apiKey = document.getElementById("todoApiKey").value;
+  localStorage.setItem("todoApiKey", apiKey);
+
+  const response = await fetch(`${TODO_API}/todos`, {
+    headers: {
+      "x-api-key": apiKey
+    }
+  });
+
+  const todos = await response.json();
+  const todoList = document.getElementById("todoList");
+
+  todoList.innerHTML = "";
+
+  todos.forEach(function (todo) {
+    const li = document.createElement("li");
+
+    if (todo.done) {
+      li.classList.add("done-task");
+    }
+
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = todo.title;
+
+    const actions = document.createElement("div");
+    actions.className = "todo-actions";
+
+    const doneButton = document.createElement("button");
+    doneButton.textContent = todo.done ? "Undo" : "Done";
+    doneButton.addEventListener("click", function () {
+      toggleTodo(todo.id, todo.done, todo.title);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.addEventListener("click", function () {
+      deleteTodo(todo.id);
+    });
+
+    actions.appendChild(doneButton);
+    actions.appendChild(deleteButton);
+
+    li.appendChild(titleSpan);
+    li.appendChild(actions);
+
+    todoList.appendChild(li);
+  });
+}
+
+async function addTodo() {
+  const apiKey = document.getElementById("todoApiKey").value;
+  const title = document.getElementById("todoTitle").value;
+
+  if (!title) {
+    return;
+  }
+
+  await fetch(`${TODO_API}/todos`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey
+    },
+    body: JSON.stringify({
+      category_id: 1,
+      title: title
+    })
+  });
+
+  document.getElementById("todoTitle").value = "";
+  loadTodos();
+}
+
+async function toggleTodo(id, currentDone, title) {
+  const apiKey = document.getElementById("todoApiKey").value;
+
+  await fetch(`${TODO_API}/todos/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey
+    },
+    body: JSON.stringify({
+      title: title,
+      done: !currentDone
+    })
+  });
+
+  loadTodos();
+}
+
+async function deleteTodo(id) {
+  const apiKey = document.getElementById("todoApiKey").value;
+
+  await fetch(`${TODO_API}/todos/${id}`, {
+    method: "DELETE",
+    headers: {
+      "x-api-key": apiKey
+    }
+  });
+
+  loadTodos();
+}

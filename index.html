@@ -111,6 +111,30 @@
           Awaiting transmission...
         </div>
       </section>
+      <section class="card todo-card">
+  <h2>Todo API Widget</h2>
+
+  <input
+    type="text"
+    id="todoApiKey"
+    placeholder="Enter API Key"
+    value="test-key-123"
+  />
+
+  <button onclick="loadTodos()">Load Todos</button>
+
+  <div class="todo-add">
+    <input
+      type="text"
+      id="todoTitle"
+      placeholder="New todo title"
+    />
+
+    <button onclick="addTodo()">Add Todo</button>
+  </div>
+
+  <ul id="todoList"></ul>
+</section>
     </main>
   </div>
 
