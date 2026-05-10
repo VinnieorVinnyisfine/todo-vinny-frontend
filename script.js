@@ -250,7 +250,7 @@ window.addEventListener("DOMContentLoaded", function () {
 });
 
 
-const TODO_API = "http://localhost:8080";
+const TODO_API = "https://docker-fastapi-vinnie.onrender.com";
 
 async function loadTodos() {
   const apiKey = document.getElementById("todoApiKey").value;
