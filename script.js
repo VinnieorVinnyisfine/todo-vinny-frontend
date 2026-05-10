@@ -42,7 +42,6 @@ function loadSavedSettings() {
 
 async function loadJoke() {
   const jokeContent = document.getElementById("jokeContent");
-
   jokeContent.innerHTML = "<p class='placeholder-text'>Loading cosmic joke...</p>";
 
   try {
@@ -60,7 +59,6 @@ async function loadJoke() {
 
 async function loadCurrency() {
   const currencyContent = document.getElementById("currencyContent");
-
   currencyContent.innerHTML = "<p class='placeholder-text'>Loading exchange rates...</p>";
 
   try {
@@ -134,7 +132,6 @@ async function loadWeather() {
 
 async function loadNews() {
   const newsContent = document.getElementById("newsContent");
-
   newsContent.innerHTML = "<p class='placeholder-text'>Loading news signals...</p>";
 
   try {
@@ -243,6 +240,13 @@ window.addEventListener("DOMContentLoaded", function () {
   loadCurrency();
   loadWeather();
   loadNews();
+
+  const savedTodoKey = localStorage.getItem("todoApiKey");
+
+  if (savedTodoKey) {
+    document.getElementById("todoApiKey").value = savedTodoKey;
+    loadTodos();
+  }
 });
 
 
@@ -300,6 +304,8 @@ async function loadTodos() {
 
 async function addTodo() {
   const apiKey = document.getElementById("todoApiKey").value;
+  localStorage.setItem("todoApiKey", apiKey);
+
   const title = document.getElementById("todoTitle").value;
 
   if (!title) {
@@ -341,6 +347,10 @@ async function toggleTodo(id, currentDone, title) {
 }
 
 async function deleteTodo(id) {
+  if (!confirm("Delete this todo?")) {
+    return;
+  }
+
   const apiKey = document.getElementById("todoApiKey").value;
 
   await fetch(`${TODO_API}/todos/${id}`, {
